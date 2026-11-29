@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Breaking the Mold: Evaluating and Fostering Idea Diversity and Creativity with Generative AI — CHI 2027 Workshop</title>
+  <meta name="description" content="A CHI 2027 workshop on evaluating and fostering idea diversity and creativity with generative AI.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f6f1e6;
+      --paper-deep: #ebe3d1;
+      --ink: #2b2a33;
+      --ink-soft: #5b5966;
+      --indigo: #3b4f8c;
+      --madder: #c65a6a;
+      --ochre: #d9a441;
+      --viridian: #3f8a7a;
+      --rule: rgba(43, 42, 51, 0.18);
+      --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+      --body: "Newsreader", "Iowan Old Style", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { font-size: 18px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--body);
+      font-weight: 400;
+      line-height: 1.65;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Cold-press paper grain */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0.55;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.36 0 0 0 0.22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+      background-size: 300px 300px;
+    }
+
+    /* Pigment blooms */
+    .wash {
+      position: absolute;
+      pointer-events: none;
+      z-index: 0;
+      mix-blend-mode: multiply;
+      filter: url(#bleed);
+      opacity: 0;
+      animation: bloom 2.4s cubic-bezier(.2,.7,.2,1) forwards;
+      will-change: transform, opacity;
+    }
+    .wash span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 48% 52% 55% 45% / 55% 48% 52% 45%;
+    }
+    .wash--indigo {
+      top: -12vh; left: -14vw; width: 62vw; height: 62vw; max-width: 780px; max-height: 780px;
+      animation-delay: .1s;
+    }
+    .wash--indigo span {
+      background: radial-gradient(ellipse at 40% 45%,
+        rgba(59,79,140,.55) 0%, rgba(59,79,140,.38) 32%, rgba(59,79,140,.14) 58%, rgba(59,79,140,0) 76%);
+    }
+    .wash--madder {
+      top: 42vh; right: -18vw; width: 54vw; height: 54vw; max-width: 640px; max-height: 640px;
+      animation-delay: .5s;
+    }
+    .wash--madder span {
+      border-radius: 55% 45% 42% 58% / 48% 58% 42% 52%;
+      background: radial-gradient(ellipse at 55% 50%,
+        rgba(198,90,106,.5) 0%, rgba(198,90,106,.3) 34%, rgba(198,90,106,.1) 60%, rgba(198,90,106,0) 78%);
+    }
+    .wash--ochre {
+      bottom: -10vh; left: 8vw; width: 46vw; height: 40vw; max-width: 560px; max-height: 480px;
+      animation-delay: .9s;
+    }
+    .wash--ochre span {
+      border-radius: 42% 58% 60% 40% / 52% 40% 60% 48%;
+      background: radial-gradient(ellipse at 50% 55%,
+        rgba(217,164,65,.5) 0%, rgba(217,164,65,.28) 36%, rgba(217,164,65,.08) 62%, rgba(217,164,65,0) 80%);
+    }
+    .wash--viridian {
+      top: 8vh; right: 12vw; width: 22vw; height: 22vw; max-width: 260px; max-height: 260px;
+      animation-delay: 1.3s;
+    }
+    .wash--viridian span {
+      border-radius: 60% 40% 50% 50% / 45% 55% 45% 55%;
+      background: radial-gradient(ellipse at 45% 45%,
+        rgba(63,138,122,.5) 0%, rgba(63,138,122,.26) 40%, rgba(63,138,122,0) 78%);
+    }
+
+    @keyframes bloom {
+      0%   { opacity: 0; transform: scale(.72) rotate(-4deg); }
+      60%  { opacity: 1; }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    /* Layout */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 60rem;
+      margin: 0 auto;
+      padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.25rem, 5vw, 4rem) 6rem;
+    }
+
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      font-family: var(--display);
+      font-variation-settings: "opsz" 14;
+      font-size: .82rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      padding-bottom: .9rem;
+      border-bottom: 1px solid var(--rule);
+      opacity: 0;
+      animation: rise .9s ease-out .2s forwards;
+    }
+    .masthead .brush {
+      position: relative;
+      padding-left: 1.1rem;
+    }
+    .masthead .brush::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 50%;
+      width: .62rem; height: .62rem;
+      transform: translateY(-50%) rotate(12deg);
+      border-radius: 60% 40% 55% 45%;
+      background: var(--madder);
+      filter: url(#bleed-sm);
+      opacity: .85;
+    }
+
+    /* Notice: a strip of masking tape */
+    .notice {
+      position: relative;
+      display: inline-block;
+      margin: 3.2rem 0 0 -0.6rem;
+      padding: .95rem 1.4rem .95rem 1.5rem;
+      max-width: 42rem;
+      font-family: var(--body);
+      font-style: italic;
+      font-size: 1.02rem;
+      line-height: 1.5;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,.35)),
+        var(--paper-deep);
+      box-shadow: 0 1px 0 rgba(43,42,51,.08), 0 6px 14px -8px rgba(43,42,51,.35);
+      transform: rotate(-1.1deg);
+      clip-path: polygon(0 4%, 1.5% 0, 98.5% 1%, 100% 6%, 99.4% 96%, 98% 100%, 1.2% 99%, 0 93%);
+      opacity: 0;
+      animation: rise .9s ease-out .5s forwards;
+    }
+    .notice::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 5px;
+      background: linear-gradient(var(--indigo), var(--viridian));
+      opacity: .7;
+      filter: url(#bleed-sm);
+    }
+
+    .eyebrow {
+      margin: 3.4rem 0 .6rem;
+      font-family: var(--display);
+      font-variation-settings: "opsz" 14;
+      font-size: .82rem;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--indigo);
+      opacity: 0;
+      animation: rise .9s ease-out .7s forwards;
+    }
+
+    h1 {
+      margin: 0 0 1.2rem;
+      font-family: var(--display);
+      font-variation-settings: "opsz" 144, "SOFT" 60;
+      font-weight: 400;
+      font-size: clamp(2.4rem, 6.2vw, 4.4rem);
+      line-height: 1.02;
+      letter-spacing: -0.022em;
+      max-width: 17ch;
+      opacity: 0;
+      animation: rise 1.1s cubic-bezier(.2,.7,.2,1) .85s forwards;
+    }
+    h1 .lead {
+      display: inline-block;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--madder);
+      position: relative;
+    }
+    h1 .lead::after {
+      /* a stray brushstroke under the first line */
+      content: "";
+      position: absolute;
+      left: -2%; bottom: .06em;
+      width: 104%; height: .32em;
+      background: linear-gradient(90deg, rgba(217,164,65,.0), rgba(217,164,65,.55) 15%, rgba(217,164,65,.6) 70%, rgba(217,164,65,0));
+      border-radius: 50% 40% 60% 50% / 60% 50% 40% 50%;
+      filter: url(#bleed-sm);
+      mix-blend-mode: multiply;
+      z-index: -1;
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: stroke 1.2s cubic-bezier(.3,.8,.2,1) 1.6s forwards;
+    }
+    h1 .rest {
+      display: block;
+      font-weight: 500;
+    }
+
+    @keyframes stroke {
+      to { transform: scaleX(1); }
+    }
+
+    /* Abstract */
+    .abstract {
+      margin-top: 3.4rem;
+      display: grid;
+      grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+      gap: 1.5rem 3rem;
+      align-items: start;
+      opacity: 0;
+      animation: rise 1s ease-out 1.15s forwards;
+    }
+    .abstract h2 {
+      margin: .35rem 0 0;
+      font-family: var(--display);
+      font-variation-settings: "opsz" 14;
+      font-weight: 400;
+      font-size: .82rem;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      position: relative;
+      padding-top: .8rem;
+    }
+    .abstract h2::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 2.4rem; height: 3px;
+      background: var(--indigo);
+      border-radius: 40% 60% 60% 40%;
+      filter: url(#bleed-sm);
+      opacity: .8;
+    }
+    .abstract-body {
+      max-width: 38rem;
+      font-size: 1.1rem;
+      font-variation-settings: "opsz" 18;
+    }
+    .abstract-body p { margin: 0 0 1.15rem; }
+    .abstract-body p:first-child::first-letter {
+      font-family: var(--display);
+      font-variation-settings: "opsz" 144;
+      font-weight: 300;
+      font-size: 3.6em;
+      line-height: .8;
+      float: left;
+      margin: .12em .12em 0 -.02em;
+      color: var(--indigo);
+    }
+
+    .perspectives {
+      list-style: none;
+      counter-reset: p;
+      margin: 1.6rem 0 1.6rem;
+      padding: 0;
+      display: grid;
+      gap: .9rem;
+    }
+    .perspectives li {
+      counter-increment: p;
+      position: relative;
+      padding: .9rem 1.1rem .9rem 3.4rem;
+      background: rgba(255,255,255,.28);
+      border: 1px solid rgba(43,42,51,.1);
+      border-radius: 14px 10px 16px 12px / 10px 16px 12px 14px;
+      transition: transform .35s cubic-bezier(.2,.7,.2,1), background .35s;
+    }
+    .perspectives li:hover {
+      transform: translateX(6px) rotate(-.25deg);
+      background: rgba(255,255,255,.5);
+    }
+    .perspectives li::before {
+      content: counter(p);
+      position: absolute;
+      left: .95rem; top: .72rem;
+      width: 1.75rem; height: 1.75rem;
+      display: grid; place-items: center;
+      font-family: var(--display);
+      font-variation-settings: "opsz" 24;
+      font-weight: 500;
+      font-size: .95rem;
+      color: #fff;
+      border-radius: 55% 45% 50% 50% / 45% 55% 45% 55%;
+      filter: url(#bleed-sm);
+    }
+    .perspectives li:nth-child(1)::before { background: var(--indigo); }
+    .perspectives li:nth-child(2)::before { background: var(--madder); }
+    .perspectives li:nth-child(3)::before { background: var(--viridian); }
+    .perspectives li strong {
+      font-family: var(--display);
+      font-variation-settings: "opsz" 24;
+      font-weight: 600;
+      letter-spacing: .01em;
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      max-width: 60rem;
+      margin: 0 auto;
+      padding: 1rem clamp(1.25rem, 5vw, 4rem) 2.5rem;
+      border-top: 1px solid var(--rule);
+      font-family: var(--display);
+      font-variation-settings: "opsz" 14;
+      font-size: .78rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .5rem;
+      opacity: 0;
+      animation: rise 1s ease-out 1.5s forwards;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .notice { animation-name: rise-notice; }
+    @keyframes rise-notice {
+      from { opacity: 0; transform: translateY(14px) rotate(-1.1deg); }
+      to   { opacity: 1; transform: translateY(0) rotate(-1.1deg); }
+    }
+
+    ::selection { background: rgba(217,164,65,.45); }
+
+    @media (max-width: 720px) {
+      html { font-size: 16.5px; }
+      .abstract { grid-template-columns: 1fr; gap: 1rem; }
+      .notice { margin-left: 0; }
+      .wash--indigo { width: 110vw; height: 110vw; left: -40vw; top: -30vw; }
+      .wash--madder { width: 90vw; height: 90vw; right: -45vw; }
+      .wash--ochre { width: 80vw; height: 70vw; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wash, .masthead, .notice, .eyebrow, h1, .abstract, footer {
+        animation: none !important; opacity: 1 !important; transform: none !important;
+      }
+      .notice { transform: rotate(-1.1deg) !important; }
+      h1 .lead::after { animation: none; transform: scaleX(1); }
+      .perspectives li { transition: none; }
+    }
+
+    /* ---------- Site sections ---------- */
+    .nav {
+      display: flex; flex-wrap: wrap; gap: .4rem 1.4rem;
+      margin-top: 1rem; padding-bottom: .9rem;
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--display); font-variation-settings: "opsz" 14;
+      font-size: .8rem; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .nav a { color: var(--ink-soft); text-decoration: none; padding: .15rem 0; border-bottom: 2px solid transparent; transition: color .25s, border-color .25s; }
+    .nav a:hover, .nav a:focus-visible { color: var(--indigo); border-color: var(--madder); outline: none; }
+
+    .subtitle { font-style: italic; font-size: 1.15rem; color: var(--ink-soft); max-width: 40rem; margin: 0 0 1.4rem; }
+    .tbd { display: inline-block; padding: 0 .55rem; border-radius: 40% 60% 55% 45% / 55% 45% 55% 45%; background: rgba(217,164,65,.35); font-family: var(--display); font-size: .85em; letter-spacing: .08em; }
+
+    .sec {
+      margin-top: 4rem;
+      display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+      gap: 1.5rem 3rem; align-items: start; scroll-margin-top: 1.5rem;
+    }
+    .sec > h2 {
+      margin: .35rem 0 0; padding-top: .8rem; position: relative;
+      font-family: var(--display); font-variation-settings: "opsz" 14; font-weight: 400;
+      font-size: .82rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft);
+    }
+    .sec > h2::before { content: ""; position: absolute; top: 0; left: 0; width: 2.4rem; height: 3px; background: var(--indigo); border-radius: 40% 60% 60% 40%; filter: url(#bleed-sm); opacity: .8; }
+    .sec:nth-of-type(3n+2) > h2::before { background: var(--madder); }
+    .sec:nth-of-type(3n+3) > h2::before { background: var(--viridian); }
+    .sec-body { max-width: 38rem; font-size: 1.08rem; font-variation-settings: "opsz" 18; }
+    .sec-body p { margin: 0 0 1.1rem; }
+    .sec-body h3 { font-family: var(--display); font-variation-settings: "opsz" 24; font-weight: 500; font-size: 1.15rem; margin: 1.8rem 0 .5rem; }
+    .sec-body a { color: var(--indigo); text-underline-offset: 3px; }
+    .sec-body ul { padding-left: 1.2rem; }
+    .sec-body li { margin-bottom: .45rem; }
+
+    .facts { list-style: none; padding: 0 !important; margin: 0; display: grid; gap: .9rem; }
+    .facts li {
+      margin: 0; padding: .9rem 1.2rem; background: rgba(255,255,255,.28); border: 1px solid rgba(43,42,51,.1);
+      border-radius: 14px 10px 16px 12px / 10px 16px 12px 14px; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    }
+    .facts b { font-family: var(--display); font-weight: 500; }
+
+    .themes { list-style: none; counter-reset: t; padding: 0 !important; display: grid; gap: .9rem; }
+    .themes li { counter-increment: t; position: relative; padding: 1rem 1.2rem 1rem 3.4rem; background: rgba(255,255,255,.28); border: 1px solid rgba(43,42,51,.1); border-radius: 14px 10px 16px 12px / 10px 16px 12px 14px; }
+    .themes li::before { content: counter(t); position: absolute; left: .95rem; top: .95rem; width: 1.75rem; height: 1.75rem; display: grid; place-items: center; font-family: var(--display); color: #fff; border-radius: 55% 45% 50% 50% / 45% 55% 45% 55%; filter: url(#bleed-sm); }
+    .themes li:nth-child(1)::before { background: var(--indigo); }
+    .themes li:nth-child(2)::before { background: var(--madder); }
+    .themes li:nth-child(3)::before { background: var(--viridian); }
+    .themes strong { font-family: var(--display); font-weight: 600; }
+    .themes em { display: block; margin: .35rem 0 .5rem; color: var(--ink-soft); }
+
+    .button { display: inline-block; margin: .3rem 0 1rem; padding: .7rem 1.3rem; font-family: var(--display); font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; color: #fff !important; background: var(--indigo); text-decoration: none; border-radius: 14px 10px 16px 12px / 10px 16px 12px 14px; }
+    .button[aria-disabled="true"] { background: var(--ink-soft); cursor: not-allowed; }
+
+    .schedule { list-style: none; padding: 0 !important; margin: 0 0 1rem; }
+    .schedule li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--rule); }
+    .schedule .min { font-family: var(--display); color: var(--madder); }
+    .schedule .break { color: var(--ink-soft); font-style: italic; }
+    .schedule p { margin: .2rem 0 0; font-size: .98rem; }
+
+    .org { list-style: none; padding: 0 !important; display: grid; gap: 1.1rem; }
+    .org li { margin: 0; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
+    .org .name a { color: var(--indigo); text-decoration-thickness: 1px; }
+    .org .name a::after { content: " \2197"; font-size: .8em; }
+    .org .name { font-family: var(--display); font-weight: 600; }
+    .org .role { display: block; font-size: .98rem; }
+    .org .aff { display: block; font-style: italic; color: var(--ink-soft); font-size: .95rem; margin-bottom: .25rem; }
+    .org p { margin: 0; font-size: 1rem; }
+
+    @media (max-width: 720px) { .sec { grid-template-columns: 1fr; gap: .8rem; margin-top: 3rem; } }
+  </style>
+</head>
+<body>
+  <!-- Wet-edge filters: turbulence + displacement give blooms irregular, feathered borders -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="bleed" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.016" numOctaves="3" seed="7" result="t"/>
+        <feDisplacementMap in="SourceGraphic" in2="t" scale="64" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feGaussianBlur in="d" stdDeviation="1.2" result="b"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="3" result="g"/>
+        <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.35 0.65" result="gm"/>
+        <feComposite in="b" in2="gm" operator="in" result="grained"/>
+        <feBlend in="b" in2="grained" mode="multiply"/>
+      </filter>
+      <filter id="bleed-sm" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="11" result="t"/>
+        <feDisplacementMap in="SourceGraphic" in2="t" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+        <feGaussianBlur stdDeviation="0.35"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="wash wash--indigo" aria-hidden="true"><span></span></div>
+  <div class="wash wash--madder" aria-hidden="true"><span></span></div>
+  <div class="wash wash--ochre" aria-hidden="true"><span></span></div>
+  <div class="wash wash--viridian" aria-hidden="true"><span></span></div>
+
+  <main class="page">
+    <header class="masthead">
+      <span class="brush">CHI 2027 Workshop</span>
+      <span>Call for Participation</span>
+    </header>
+
+    <nav class="nav" aria-label="Sections">
+      <a href="#home">Home</a>
+      <a href="#when-where">When &amp; Where</a>
+      <a href="#dates">Important Dates</a>
+      <a href="#about">About</a>
+      <a href="#themes">Themes</a>
+      <a href="#submission">Submission</a>
+      <a href="#format">Format</a>
+      <a href="#organizers">Organizers</a>
+    </nav>
+
+    <p class="eyebrow" id="home">CHI 2027 Workshop</p>
+    <h1>
+      <span class="lead">Breaking the Mold:</span>
+      <span class="rest">Evaluating and Fostering Idea Diversity and Creativity with Generative AI</span>
+    </h1>
+    <p class="subtitle">How can generative models help produce ideas that extend beyond familiar solution spaces while staying diverse, novel, and useful?</p>
+
+    <p class="notice">
+      Participation requires an accepted submission. Details below are being finalized; items marked TBD will be announced soon.
+    </p>
+
+    <section class="sec" id="when-where" aria-labelledby="h-when">
+      <h2 id="h-when">When and where?</h2>
+      <div class="sec-body">
+        <ul class="facts">
+          <li><b>Date and time</b> <span class="tbd">TBD</span></li>
+          <li><b>Venue</b> <span class="tbd">TBD</span></li>
+          <li><b>Mode</b> <span>In person at CHI 2027</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" id="dates" aria-labelledby="h-dates">
+      <h2 id="h-dates">Important dates</h2>
+      <div class="sec-body">
+        <ul class="facts">
+          <li><b>Submission deadline</b> <span class="tbd">TBD</span></li>
+          <li><b>Notification of acceptance</b> <span class="tbd">TBD</span></li>
+          <li><b>Accepted contributions posted online</b> <span class="tbd">TBD</span></li>
+          <li><b>Workshop</b> <span class="tbd">TBD</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" id="about" aria-labelledby="h-about">
+      <h2 id="h-about">About</h2>
+      <div class="sec-body">
+        <p>
+          Generative AI can produce ideas at unprecedented scale, yet generating more ideas does not necessarily expand the space of
+          meaningful possibilities. Outputs often converge on familiar patterns, while their abundance makes genuinely promising
+          directions harder to identify. How can we help models and people break the mold and develop diverse, novel, and useful
+          &ldquo;out-of-distribution&rdquo; ideas?
+        </p>
+        <p>
+          Creative innovations often emerge by moving beyond familiar solution patterns. Producing them benefits from exploring a
+          diverse range of possibilities, identifying promising ideas within that range, and developing them further. This process is
+          cognitively demanding, and generative AI offers a chance to support it. Whether it effectively helps people reach more
+          meaningful out-of-distribution ideas is still an open question.
+        </p>
+        <p>
+          This workshop focuses on the connective problem: how evaluations of idea diversity and creativity, grounded in human
+          judgment, can be turned into scalable computational methods, and how those evaluations can guide both model generation and
+          people&rsquo;s exploration of generated idea spaces. We bring together researchers and practitioners from HCI, cognitive
+          science, machine learning, design, engineering, and information science.
+        </p>
+        <p>Through discussion and collaborative activities, participants will produce:</p>
+        <ul>
+          <li>shared definitions and evaluation priorities for identifying meaningful out-of-distribution outputs;</li>
+          <li>a map of how evaluation methods can inform generation approaches and interaction designs; and</li>
+          <li>concrete research questions and evaluation scenarios for testing whether these connections help models generate, and people identify and develop, more creative and diverse ideas.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" id="themes" aria-labelledby="h-themes">
+      <h2 id="h-themes">Workshop Themes</h2>
+      <div class="sec-body">
+        <p>Submissions should address at least one of three interconnected themes.</p>
+        <ol class="themes">
+          <li>
+            <strong>Evaluation</strong>
+            <em>How can computational methods reliably identify the diversity and creativity of ideas in a way that reflects what human experts consider meaningfully different and creative?</em>
+            We will examine how domain experts define reference spaces, how their judgments can be translated into scalable evaluations, and how to separate meaningful conceptual differences from superficial variation while assessing both originality and usefulness.
+          </li>
+          <li>
+            <strong>Generation</strong>
+            <em>How can evaluation guide idea generation toward more creative and diverse outputs?</em>
+            We will explore mixed-initiative approaches that bring people&rsquo;s expertise and taste into generation, and automated approaches that use evaluation signals to steer search, recombination, and refinement toward underexplored directions, asking whether they yield real out-of-distribution ideas rather than outputs that merely optimize a metric.
+          </li>
+          <li>
+            <strong>Consumption</strong>
+            <em>How can interactive methods make evaluation results actionable for people identifying and developing promising ideas?</em>
+            We will investigate how interfaces can help people navigate collections of promising and weak ideas, understand meaningful differences among them, and focus attention on promising directions.
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sec" id="submission" aria-labelledby="h-sub">
+      <h2 id="h-sub">Submission</h2>
+      <div class="sec-body">
+        <h3 style="margin-top:0">What to submit</h3>
+        <p>
+          We invite submissions of up to <strong>four pages, excluding references</strong>, in the <strong>single-column ACM format</strong>.
+          Both original and previously published work are welcome. Submissions can:
+        </p>
+        <ul>
+          <li>report empirical findings;</li>
+          <li>present challenging cases or positions;</li>
+          <li>identify unresolved questions; or</li>
+          <li>describe system demos, accompanied by a video and a textual description.</li>
+        </ul>
+        <p>Organizers will review submissions for relevance, clarity, and potential to stimulate discussion.</p>
+
+        <h3>How to submit</h3>
+        <p>Submissions are collected through a Google Form. Please upload your PDF (and a video link for system demos) there.</p>
+        <a class="button" href="#submission" aria-disabled="true">Submission form &mdash; TBD</a>
+
+        <h3>After acceptance</h3>
+        <ul>
+          <li>With authors&rsquo; permission, accepted contributions are shared on this website as a <strong>non-archival</strong> collection at least one week before the event. Authors are also encouraged to submit their papers to arXiv.</li>
+          <li>At least one author of each accepted submission must register for and attend the workshop.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" id="format" aria-labelledby="h-format">
+      <h2 id="h-format">Workshop Format</h2>
+      <div class="sec-body">
+        <p>
+          The workshop takes place in person, in two consecutive sessions separated by a break. We plan for 20&ndash;30 attendees,
+          including organizers, in 4&ndash;5 groups of about 4&ndash;6 people. Groups are reassigned between sessions to mix
+          disciplinary perspectives. The workshop is also open to all CHI attendees, with priority given to authors of accepted
+          contributions if capacity is limited.
+        </p>
+        <h3>Session 1: shared challenges in evaluation</h3>
+        <ul class="schedule">
+          <li><span class="min">10 min</span><div><strong>Opening</strong><p>Goals, three themes, and schedule.</p></div></li>
+          <li><span class="min">40 min</span><div><strong>Lightning presentations</strong><p>Selected contributors highlight an approach or open question on evaluating, generating, or consuming AI-generated ideas.</p></div></li>
+          <li><span class="min">40 min</span><div><strong>Group discussion: evaluation challenges</strong><p>Small groups discuss what makes ideas meaningfully different, how to assess creativity, and where current methods fall short. Each group names two or three key challenges and shares them in the final ten minutes.</p></div></li>
+          <li><span class="min">&mdash;</span><div class="break">Break</div></li>
+        </ul>
+        <h3>Session 2: connecting evaluation to generation and consumption</h3>
+        <ul class="schedule">
+          <li><span class="min">40 min</span><div><strong>Group discussion: generation and consumption</strong><p>In new groups, participants pick a challenge from the first session and discuss how it could inform methods for idea generation or interfaces for idea consumption, then present a short proposal.</p></div></li>
+          <li><span class="min">35 min</span><div><strong>Panel and open discussion</strong><p>Organizers and selected contributors reflect on the group proposals and connect the three themes.</p></div></li>
+          <li><span class="min">15 min</span><div><strong>Closing and next steps</strong><p>Summary of the main research questions and opportunities for continued collaboration.</p></div></li>
+        </ul>
+        <h3>Accessibility and follow-up</h3>
+        <p>
+          We will coordinate accommodation requests with CHI accessibility support. Materials use readable text and accessible
+          document formats, and group activities support both spoken and written contributions. After the event, organizers will
+          consolidate group worksheets into a report on evaluation challenges, intervention concepts, and prioritized research
+          questions, and invite interested participants to continue work on shared evaluation scenarios or collaborative studies.
+        </p>
+      </div>
+    </section>
+
+    <section class="sec" id="organizers" aria-labelledby="h-org">
+      <h2 id="h-org">Organizers</h2>
+      <div class="sec-body">
+        <ul class="org">
+          <li><span class="name"><a href="https://yyqbeatrice.github.io/yaqing/#/" target="_blank" rel="noopener">Yaqing Yang</a></span><span class="role">Ph.D. Student</span><span class="aff">Carnegie Mellon University</span></li>
+          <li><span class="name"><a href="https://dylantao.github.io/" target="_blank" rel="noopener">Sirui Tao</a></span><span class="role">Ph.D. Student</span><span class="aff">University of California San Diego</span></li>
+          <li><span class="name"><a href="https://vikrammohanty.com/" target="_blank" rel="noopener">Vikram Mohanty</a></span><span class="role">Project Scientist</span><span class="aff">Carnegie Mellon University</span></li>
+          <li><span class="name"><a href="https://matthewkhong.com/" target="_blank" rel="noopener">Matthew K. Hong</a></span><span class="role">Senior Research Scientist</span><span class="aff">Toyota Research Institute</span></li>
+          <li><span class="name"><a href="https://sitong-wang.github.io/" target="_blank" rel="noopener">Sitong Wang</a></span><span class="role">Senior Researcher</span><span class="aff">Microsoft Research</span></li>
+          <li><span class="name"><a href="https://tomhoper.github.io/" target="_blank" rel="noopener">Tom Hope</a></span><span class="role">Assistant Professor / Research Scientist</span><span class="aff">The Hebrew University of Jerusalem &amp; Allen Institute for AI</span></li>
+          <li><span class="name"><a href="https://hyadata.cs.huji.ac.il/" target="_blank" rel="noopener">Dafna Shahaf</a></span><span class="role">Professor</span><span class="aff">The Hebrew University of Jerusalem</span></li>
+          <li><span class="name"><a href="https://lingfeiwu.github.io/" target="_blank" rel="noopener">Lingfei Wu</a></span><span class="role">Associate Professor</span><span class="aff">University of Pittsburgh</span></li>
+          <li><span class="name"><a href="https://codesign.berkeley.edu/" target="_blank" rel="noopener">Kosa Goucher-Lambert</a></span><span class="role">Associate Professor</span><span class="aff">University of California, Berkeley</span></li>
+          <li><span class="name"><a href="https://chenhaot.com/" target="_blank" rel="noopener">Chenhao Tan</a></span><span class="role">Associate Professor</span><span class="aff">University of Chicago</span></li>
+          <li><span class="name"><a href="https://www.cse.ust.hk/~mxj/" target="_blank" rel="noopener">Xiaojuan Ma</a></span><span class="role">Associate Professor</span><span class="aff">The Hong Kong University of Science and Technology</span></li>
+          <li><span class="name"><a href="http://spdow.ucsd.edu/" target="_blank" rel="noopener">Steven P. Dow</a></span><span class="role">Professor</span><span class="aff">University of California San Diego</span></li>
+          <li><span class="name"><a href="http://kittur.org/" target="_blank" rel="noopener">Aniket (Niki) Kittur</a></span><span class="role">Professor</span><span class="aff">Carnegie Mellon University</span></li>
+        </ul>
+        <p>Questions? Contact Yaqing Yang at <a href="mailto:yaqingyy@andrew.cmu.edu">yaqingyy@andrew.cmu.edu</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Breaking the Mold</span>
+    <span>CHI 2027 Workshop</span>
+  </footer>
+</body>
+</html>
