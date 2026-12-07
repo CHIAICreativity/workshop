@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Breaking the Mold — CHI 2027 Workshop (Pixel Edition)</title>
+  <title>Breaking the Mold — CHI 2027 Workshop</title>
   <meta name="description" content="A CHI 2027 workshop on evaluating and fostering idea diversity and creativity with generative AI.">
   <style>
     :root {
@@ -93,7 +93,7 @@
     .tbd { display: inline-block; font-weight: 800; padding: .05rem .6rem; border: 2px solid var(--line); background: #fff; box-shadow: 3px 3px 0 var(--accent); }
 
     .theme { border: 2px solid var(--line); margin-bottom: 1.2rem; max-width: 46rem; }
-    .theme .head { display: flex; align-items: center; gap: .8rem; padding: .6rem 1rem; border-bottom: 2px solid var(--line); font-weight: 800; letter-spacing: .06em; font-size: .95rem; }
+    .theme .head { display: flex; align-items: center; gap: .8rem; margin: 0; padding: .6rem 1rem; border-bottom: 2px solid var(--line); font-weight: 800; letter-spacing: .06em; font-size: .95rem; }
     .theme .num { background: var(--ink); color: #fff; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; font-size: .9rem; }
     .theme .inner { padding: 1rem 1.2rem .2rem; }
     .theme .q { font-weight: 700; }
@@ -126,7 +126,6 @@
     .orgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
     .person { border: 2px solid var(--line); padding: 1rem 1.1rem; }
     .person:hover { box-shadow: 5px 5px 0 var(--ink); transform: translate(-3px, -3px); transition: transform .12s steps(2), box-shadow .12s steps(2); }
-    .person:nth-child(5n+1)
     .person h4 a { text-decoration: underline; text-decoration-thickness: 2px; }
     .person h4 a::after { content: " \2197"; font-size: .8em; }
     .person h4 a:hover { color: var(--accent); }
@@ -144,7 +143,23 @@
       .slot { grid-template-columns: 1fr; gap: .1rem; }
       .bar div { font-size: .55rem; }
     }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+    /* other screen sizes (nothing here changes the page between ~1200px and 1920px wide) */
+    /* narrower than ~1200px the hero backdrop poked out past the right edge, so phones and tablets could scroll sideways */
+    @media (max-width: 1200px) { .bloom-wrap { left: -1.5rem; right: -1.5rem; } }
+    /* phones and small tablets: one swipeable row instead of a sticky nav that wraps to 2-3 rows; the right edge fades to hint there is more */
+    @media (max-width: 900px) {
+      nav .wrap { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-right: 3rem;
+        -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent);
+                mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent); }
+      nav .wrap::-webkit-scrollbar { display: none; }
+      nav a { flex: none; white-space: nowrap; }
+    }
+    /* 2K / 4K / 8K windows: sizes are in rem, so a bigger root size scales the whole page with the screen.
+       18px up to 1920px wide, then about 21px at 2560, 27px at 3840, 45px at 7680 (held back by window height on ultrawides) */
+    @media (min-width: 1921px) { html { font-size: clamp(18px, 9px + .46875vw, 1.6667vh); } }
+
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
@@ -228,7 +243,7 @@
       <p>Submissions should address at least one of three interconnected themes.</p>
 
       <article class="theme">
-        <div class="head"><span class="num">1</span> EVALUATION</div>
+        <h3 class="head"><span class="num">1</span> EVALUATION</h3>
         <div class="inner">
           <p class="q">How can computational methods reliably identify the diversity and creativity of ideas in a way that reflects what human experts consider meaningfully different and creative?</p>
           <p>We will examine how domain experts define reference spaces, how their judgments can be translated into scalable evaluations, and how to separate meaningful conceptual differences from superficial variation while assessing both originality and usefulness.</p>
@@ -241,7 +256,7 @@
         </div>
       </article>
       <article class="theme">
-        <div class="head"><span class="num">2</span> GENERATION</div>
+        <h3 class="head"><span class="num">2</span> GENERATION</h3>
         <div class="inner">
           <p class="q">How can we guide idea generation toward more creative and diverse outputs?</p>
           <p>We will explore mixed-initiative approaches that bring people&rsquo;s expertise and taste into generation, and automated approaches that use evaluation signals to steer search, recombination, and refinement toward underexplored directions, asking whether they yield real out-of-distribution ideas rather than outputs that merely optimize a metric.</p>
@@ -255,7 +270,7 @@
         </div>
       </article>
       <article class="theme">
-        <div class="head"><span class="num">3</span> CONSUMPTION</div>
+        <h3 class="head"><span class="num">3</span> CONSUMPTION</h3>
         <div class="inner">
           <p class="q">How can interactive methods make evaluation results actionable for people identifying and developing promising ideas?</p>
           <p>We will investigate how interfaces can help people navigate collections of promising and weak ideas, understand meaningful differences among them, and focus attention on promising directions.</p>
@@ -304,14 +319,14 @@
         contributions if capacity is limited.
       </p>
 
-      <div class="session">SESSION 1: OPENING AND LIGHTNING TALKS</div>
+      <h3 class="session">SESSION 1: OPENING AND LIGHTNING TALKS</h3>
       <div class="slot"><span class="min">01</span><div><strong>Opening</strong><p>Goals, three themes, and schedule.</p></div></div>
       <div class="slot"><span class="min">02</span><div><strong>Ice Breaking</strong><p>Participants get to know each other and their perspectives on idea diversity and creativity.</p></div></div>
       <div class="slot"><span class="min">03</span><div><strong>Lightning Talks</strong><p>Selected contributors highlight an approach or open question on evaluating, generating, or consuming AI-generated ideas.</p></div></div>
 
       <div class="brk-row">BREAK</div>
 
-      <div class="session">SESSION 2: GROUP ACTIVITY AND CLOSING</div>
+      <h3 class="session">SESSION 2: GROUP ACTIVITY AND CLOSING</h3>
       <div class="slot"><span class="min">04</span><div><strong>Group Activity</strong><p>Details to be announced.</p></div></div>
       <div class="slot"><span class="min">05</span><div><strong>Closing</strong><p>Summary of the main research questions and opportunities for continued collaboration.</p></div></div>
     </section>
@@ -359,7 +374,8 @@
     function hash(n) { var s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }
 
     function build() {
-      cols = Math.max(40, Math.ceil(wrap.clientWidth / CELL)); rows = Math.max(30, Math.ceil(wrap.clientHeight / CELL));
+      var s = Math.max(1, parseFloat(getComputedStyle(root).fontSize) / 18);   /* 1 up to 1920px wide; on 2K+ windows the page scales up (see CSS) and the pixel grid scales with it */
+      cols = Math.max(40, Math.ceil(wrap.clientWidth / (CELL * s))); rows = Math.max(30, Math.ceil(wrap.clientHeight / (CELL * s)));
       cv.width = cols * CELL; cv.height = rows * CELL;
       var bx = Math.min(cols * 0.78, cols - H - 6), by = rows * 0.5;
       cells = [];
